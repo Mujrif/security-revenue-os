@@ -1,0 +1,111 @@
+# ============================================================
+# SECURITY REVENUE OS — Git ignore
+# ============================================================
+
+# Secrets / environment
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# Credentials / keys / certificates
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+id_rsa
+id_rsa.*
+id_ed25519
+id_ed25519.*
+credentials.json
+secrets.json
+
+# Backups
+backups/
+*.bak
+*.backup
+*.dump
+*.sql.gz
+compose.yml.before-*
+*.before-*
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# PostgreSQL runtime data
+postgres/data/
+postgres/pgdata/
+postgres/.pgdata/
+postgres/volume/
+postgres/volumes/
+
+# n8n runtime/state
+n8n/.n8n/
+n8n/data/
+n8n/files/
+n8n/binaryData/
+n8n/binary-data/
+
+# Node
+node_modules/
+**/node_modules/
+.npm/
+npm-cache/
+dist/
+**/dist/
+.next/
+**/.next/
+
+# Python
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.venv/
+**/.venv/
+venv/
+**/venv/
+
+# Runtime/cache
+.cache/
+**/.cache/
+tmp/
+**/tmp/
+temp/
+**/temp/
+*.pid
+*.sock
+
+# Agent runtime/private state
+agent-army/**/memory/
+agent-army/**/state/
+agent-army/**/runtime/
+agent-army/**/sessions/
+agent-army/**/logs/
+
+# Local deployment overrides
+compose.override.yml
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Timestamped/manual backup copies
+*.backup-*
+*.old
+*.orig
+*~
+
+# Pre-change deployment/config snapshots
+*.pre-*

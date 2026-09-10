@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>STM Revenue OS</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+
+<body>
+
+<div class="app">
+
+  <aside class="sidebar" id="sidebar">
+
+    <div class="brand">
+      <div class="brand-mark">S</div>
+      <div>
+        <strong>STM Revenue OS</strong>
+        <span>Commercial Intelligence</span>
+      </div>
+    </div>
+
+    <button class="new-chat" id="newChat">
+      <span>＋</span>
+      New chat
+    </button>
+
+    <nav class="nav">
+      <button class="nav-item active">⌁ <span>Chat</span></button>
+      <button class="nav-item">◫ <span>Opportunities</span></button>
+      <button class="nav-item">✓ <span>Approvals</span></button>
+      <button class="nav-item">▥ <span>Reports</span></button>
+    </nav>
+
+    <div class="history-label">Recent</div>
+
+    <div class="history" id="history"></div>
+
+    <div class="sidebar-bottom">
+      <div class="user-avatar">S</div>
+      <div>
+        <strong>STM Security</strong>
+        <span>Revenue Operations</span>
+      </div>
+    </div>
+
+  </aside>
+
+
+  <main class="main">
+
+    <header class="topbar">
+      <button class="menu-button" id="menuButton">☰</button>
+
+      <div>
+        <strong>Commander</strong>
+        <span class="status">
+          <i></i> AI Commercial Team
+        </span>
+      </div>
+    </header>
+
+
+    <section class="chat" id="chat">
+
+      <div class="welcome" id="welcome">
+
+        <div class="commander-icon">C</div>
+
+        <h1>How can I help?</h1>
+
+        <p>
+          Ask about opportunities, buyers, tenders,
+          pipeline, risks or the next commercial action.
+        </p>
+
+        <div class="suggestions">
+          <button>What should we focus on today?</button>
+          <button>Review our highest-value opportunity</button>
+          <button>What needs human approval?</button>
+          <button>Show opportunities needing investigation</button>
+        </div>
+
+      </div>
+
+      <div class="messages" id="messages"></div>
+
+    </section>
+
+
+    <div class="composer-wrap">
+
+      <form class="composer" id="composer">
+
+        <textarea
+          id="prompt"
+          rows="1"
+          placeholder="Message Commander..."
+        ></textarea>
+
+        <button type="submit" id="sendButton">↑</button>
+
+      </form>
+
+      <div class="composer-note">
+        AI recommendations are evidence-led. Human approval remains required for commercial actions.
+      </div>
+
+    </div>
+
+  </main>
+
+</div>
+
+<script src="/app.js"></script>
+
+</body>
+</html>

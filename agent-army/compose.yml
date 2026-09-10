@@ -1,0 +1,146 @@
+services:
+  hermes-security:
+    image: nousresearch/hermes-agent@sha256:721171aed8a02cfb82a16ad8dcb844ce93d16d75d213e2fe1a1a0ce4203f32e8
+    container_name: security-hermes
+    restart: unless-stopped
+    command:
+    - gateway
+    - run
+    environment:
+      HERMES_UID: '10000'
+      HERMES_GID: '10000'
+      HERMES_DASHBOARD: '0'
+    volumes:
+    - /opt/security-os/agent-army/runtime/hermes:/opt/data
+    expose:
+    - '8643'
+    - '8650'
+    - '8651'
+    networks:
+    - agent-net
+  security-os-mcp:
+    build:
+      context: ./mcp/security-os-mcp
+    container_name: security-os-mcp
+    restart: unless-stopped
+    env_file:
+    - ./mcp/security-os-mcp/.env
+    expose:
+    - '8765'
+    networks:
+    - agent-net
+    - mcp-db-net
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    read_only: true
+    tmpfs:
+    - /tmp:size=32m,noexec,nosuid
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/health',
+        timeout=5)
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+  security-agent-router:
+    build:
+      context: ./mcp/agent-router
+    container_name: security-agent-router
+    restart: unless-stopped
+    env_file:
+    - ./mcp/agent-router/.env
+    expose:
+    - '8780'
+    networks:
+    - agent-net
+    depends_on:
+    - hermes-security
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    read_only: true
+    tmpfs:
+    - /tmp:size=32m,noexec,nosuid
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8780/health',
+        timeout=5)
+      interval: 15s
+      timeout: 6s
+      retries: 8
+      start_period: 20s
+  security-action-gateway:
+    build:
+      context: ./action-gateway
+    container_name: security-action-gateway
+    restart: unless-stopped
+    env_file:
+    - ./action-gateway/.env
+    expose:
+    - '8790'
+    networks:
+    - agent-net
+    - mcp-db-net
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    read_only: true
+    tmpfs:
+    - /tmp:size=32m,noexec,nosuid
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request;urllib.request.urlopen('http://127.0.0.1:8790/health',timeout=5)
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+  security-execution-adapter:
+    build:
+      context: ./execution-adapter
+    container_name: security-execution-adapter
+    restart: unless-stopped
+    env_file:
+    - ./execution-adapter/.env
+    expose:
+    - '8800'
+    networks:
+    - agent-net
+    - mcp-db-net
+    security_opt:
+    - no-new-privileges:true
+    cap_drop:
+    - ALL
+    read_only: true
+    tmpfs:
+    - /tmp:size=32m,noexec,nosuid
+    healthcheck:
+      test:
+      - CMD
+      - python
+      - -c
+      - import urllib.request;urllib.request.urlopen('http://127.0.0.1:8800/health',timeout=5)
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+networks:
+  agent-net:
+    external: true
+    name: security-agent-net
+  mcp-db-net:
+    external: true
+    name: security-mcp-db-net
