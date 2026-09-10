@@ -1,5 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
+import { chatHistoryChangeEvent, readChatHistory } from '../features/chat/chatStorage'
+import type { ChatHistoryItem } from '../features/chat/chatStorage'
 import {
   BarChart3,
   Building2,
@@ -29,6 +31,31 @@ const primaryNav = [
 
 export default function AppLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [history, setHistory] = useState<ChatHistoryItem[]>([])
+
+  useEffect(() => {
+    const refreshHistory = () => {
+      setHistory(readChatHistory())
+    }
+
+    refreshHistory()
+
+    window.addEventListener(
+      chatHistoryChangeEvent(),
+      refreshHistory,
+    )
+
+    window.addEventListener('storage', refreshHistory)
+
+    return () => {
+      window.removeEventListener(
+        chatHistoryChangeEvent(),
+        refreshHistory,
+      )
+
+      window.removeEventListener('storage', refreshHistory)
+    }
+  }, [])
 
   return (
     <div className="app-shell">
@@ -82,9 +109,21 @@ export default function AppLayout() {
         <div className="sidebar-history">
           <div className="nav-label">Recent</div>
 
-          <button className="history-item">WM Trains opportunity</button>
-          <button className="history-item">September pipeline review</button>
-          <button className="history-item">Tender qualification gaps</button>
+          {history.length === 0 ? (
+            <div className="history-empty">No conversations yet</div>
+          ) : (
+            history.map((conversation) => (
+              <NavLink
+                key={conversation.id}
+                to={`/chat?session=${encodeURIComponent(conversation.id)}`}
+                className="history-item"
+                onClick={() => setSidebarOpen(false)}
+                title={conversation.title}
+              >
+                {conversation.title}
+              </NavLink>
+            ))
+          )}
         </div>
 
         <div className="sidebar-footer">
