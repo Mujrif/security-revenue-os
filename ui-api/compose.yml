@@ -1,0 +1,30 @@
+services:
+  ui-api:
+    build: .
+    container_name: security-ui-api
+    restart: unless-stopped
+
+    env_file:
+      - .env
+
+    networks:
+      - security-agent-net
+      - security-mcp-db-net
+
+    security_opt:
+      - no-new-privileges:true
+
+    cap_drop:
+      - ALL
+
+    read_only: true
+
+    tmpfs:
+      - /tmp:size=32m,noexec,nosuid
+
+networks:
+  security-agent-net:
+    external: true
+
+  security-mcp-db-net:
+    external: true

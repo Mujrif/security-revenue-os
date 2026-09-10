@@ -35,6 +35,7 @@ export default function ChatPage() {
   const endRef = useRef<HTMLDivElement>(null)
 
   const requestedSession = searchParams.get('session')
+  const prefill = searchParams.get('prefill')
 
   useEffect(() => {
     if (!requestedSession) {
@@ -54,6 +55,10 @@ export default function ChatPage() {
       setIsWorking(false)
     }
   }, [requestedSession])
+
+  useEffect(() => {
+    if (prefill) setInput(prefill)
+  }, [prefill])
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth' })

@@ -109,3 +109,6 @@ Thumbs.db
 
 # Pre-change deployment/config snapshots
 *.pre-*
+frontend/node_modules/
+frontend/dist/
+ui-api/.env

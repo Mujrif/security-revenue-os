@@ -3,6 +3,11 @@ import AppLayout from './layout/AppLayout'
 import ChatPage from './pages/ChatPage'
 import DashboardPage from './pages/DashboardPage'
 import PlaceholderPage from './pages/PlaceholderPage'
+import OpportunitiesPage from './pages/OpportunitiesPage'
+import OpportunityPage from './pages/OpportunityPage'
+import PipelinePage from './pages/PipelinePage'
+import CompaniesPage from './pages/CompaniesPage'
+import ApprovalsPage from './pages/ApprovalsPage'
 
 export default function App() {
   return (
@@ -14,28 +19,23 @@ export default function App() {
 
         <Route
           path="/opportunities"
-          element={<PlaceholderPage title="Opportunities" />}
+          element={<OpportunitiesPage />}
+        />
+        <Route
+          path="/opportunities/:id"
+          element={<OpportunityPage />}
         />
         <Route
           path="/tenders"
           element={<PlaceholderPage title="Tenders" />}
         />
-        <Route
-          path="/pipeline"
-          element={<PlaceholderPage title="Pipeline" />}
-        />
-        <Route
-          path="/companies"
-          element={<PlaceholderPage title="Companies" />}
-        />
+        <Route path="/pipeline" element={<PipelinePage />} />
+        <Route path="/companies" element={<CompaniesPage />} />
         <Route
           path="/contacts"
           element={<PlaceholderPage title="Contacts" />}
         />
-        <Route
-          path="/approvals"
-          element={<PlaceholderPage title="Approvals" />}
-        />
+        <Route path="/approvals" element={<ApprovalsPage />} />
         <Route
           path="/reports"
           element={<PlaceholderPage title="Reports" />}
