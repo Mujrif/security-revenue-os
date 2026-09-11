@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { chatHistoryChangeEvent, readChatHistory } from '../features/chat/chatStorage'
 import type { ChatHistoryItem } from '../features/chat/chatStorage'
 import {
@@ -13,6 +13,7 @@ import {
   Network,
   Plus,
   Search,
+  Settings2,
   Users,
   X,
 } from 'lucide-react'
@@ -27,10 +28,37 @@ const primaryNav = [
   { label: 'Contacts', path: '/contacts', icon: Users },
   { label: 'Approvals', path: '/approvals', icon: CheckSquare },
   { label: 'Reports', path: '/reports', icon: BarChart3 },
+  { label: 'Scoring', path: '/settings/scoring', icon: Settings2 },
 ]
+
+function workspaceHeader(path: string) {
+  if (path.startsWith('/chat'))
+    return { title: 'Commander', subtitle: 'AI Commercial Team', live: true }
+
+  if (path.startsWith('/opportunities/'))
+    return { title: 'Opportunity', subtitle: 'Commercial Intelligence', live: false }
+
+  const routes: Record<string, [string, string]> = {
+    '/dashboard': ['Dashboard', 'Commercial Overview'],
+    '/opportunities': ['Opportunities', 'Market Intelligence'],
+    '/tenders': ['Tenders', 'Procurement Intelligence'],
+    '/pipeline': ['Pipeline', 'Commercial Workflow'],
+    '/companies': ['Companies', 'Buyer Intelligence'],
+    '/contacts': ['Contacts', 'Relationship Intelligence'],
+    '/approvals': ['Approvals', 'Human Control Plane'],
+    '/reports': ['Reports', 'Management Intelligence'],
+    '/settings/scoring': ['Scoring', 'Decision Model'],
+  }
+
+  const match = routes[path] || ['STM Revenue OS', 'Commercial Intelligence']
+
+  return { title: match[0], subtitle: match[1], live: false }
+}
 
 export default function AppLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const location = useLocation()
+  const header = workspaceHeader(location.pathname)
   const [history, setHistory] = useState<ChatHistoryItem[]>([])
 
   useEffect(() => {
@@ -155,10 +183,10 @@ export default function AppLayout() {
           </button>
 
           <div className="workspace-product">
-            <strong>Commander</strong>
+            <strong>{header.title}</strong>
             <span>
-              <i />
-              AI Commercial Team
+              {header.live && <i />}
+              {header.subtitle}
             </span>
           </div>
         </header>

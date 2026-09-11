@@ -244,3 +244,35 @@ async def approvals():
             rows = await cur.fetchall()
 
     return {"items": [row["item"] for row in rows]}
+
+@app.get("/contacts")
+async def contacts():
+    async with db.connection() as conn:
+        async with conn.cursor() as cur:
+            await cur.execute("SELECT COUNT(*) AS total FROM security.contacts")
+            total = (await cur.fetchone())["total"]
+
+            await cur.execute("""
+                SELECT to_jsonb(c) AS item
+                FROM security.contacts c
+                LIMIT 100
+            """)
+            rows = await cur.fetchall()
+
+    return {
+        "total": total,
+        "items": [row["item"] for row in rows],
+    }
+
+
+@app.get("/scoring-profiles")
+async def scoring_profiles():
+    async with db.connection() as conn:
+        async with conn.cursor() as cur:
+            await cur.execute("""
+                SELECT to_jsonb(s) AS item
+                FROM security_agent.v_scoring_profiles s
+            """)
+            rows = await cur.fetchall()
+
+    return {"items": [row["item"] for row in rows]}
