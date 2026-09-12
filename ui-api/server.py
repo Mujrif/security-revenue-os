@@ -1,17 +1,29 @@
+import json
 import os
 import uuid
 from contextlib import asynccontextmanager
+from typing import Literal
 from uuid import UUID
 
 import httpx
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query
 from pydantic import BaseModel
 from psycopg.rows import dict_row
 from psycopg_pool import AsyncConnectionPool
 
+from auth import (
+    auth_db,
+    get_current_user,
+    require_roles,
+    router as auth_router,
+)
+
 
 COMMANDER_URL = os.environ["COMMANDER_URL"]
 COMMANDER_KEY = os.environ["COMMANDER_API_KEY"]
+
+ACTION_GATEWAY_URL = os.environ["ACTION_GATEWAY_URL"].rstrip("/")
+HUMAN_APPROVAL_TOKEN = os.environ["HUMAN_APPROVAL_TOKEN"]
 
 DB_URL = (
     f"postgresql://{os.environ['DB_USER']}:{os.environ['DB_PASSWORD']}"
@@ -31,7 +43,9 @@ db = AsyncConnectionPool(
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await db.open()
+    await auth_db.open()
     yield
+    await auth_db.close()
     await db.close()
 
 
@@ -40,10 +54,16 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+app.include_router(auth_router)
+
 
 class ChatRequest(BaseModel):
     messages: list[dict]
     session_id: str | None = None
+
+
+class HumanDecisionRequest(BaseModel):
+    decision: Literal["approved", "rejected"]
 
 
 @app.get("/health")
@@ -66,7 +86,10 @@ async def health():
 
 
 @app.post("/chat")
-async def chat(body: ChatRequest):
+async def chat(
+    body: ChatRequest,
+    user=Depends(get_current_user),
+):
     session_id = body.session_id or str(uuid.uuid4())
 
     payload = {
@@ -116,6 +139,7 @@ async def opportunities(
     min_relevance: float | None = Query(default=None, ge=0, le=100),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=25, ge=1, le=100),
+    user=Depends(get_current_user),
 ):
     where = []
     params = []
@@ -212,7 +236,10 @@ async def opportunities(
 
 
 @app.get("/opportunities/{opportunity_id}")
-async def opportunity(opportunity_id: UUID):
+async def opportunity(
+    opportunity_id: UUID,
+    user=Depends(get_current_user),
+):
     async with db.connection() as conn:
         async with conn.cursor() as cur:
             await cur.execute(
@@ -233,7 +260,9 @@ async def opportunity(opportunity_id: UUID):
     return row
 
 @app.get("/approvals")
-async def approvals():
+async def approvals(
+    user=Depends(get_current_user),
+):
     async with db.connection() as conn:
         async with conn.cursor() as cur:
             await cur.execute("""
@@ -245,8 +274,94 @@ async def approvals():
 
     return {"items": [row["item"] for row in rows]}
 
+
+@app.post("/approvals/{action_id}/decision")
+async def approval_decision(
+    action_id: UUID,
+    body: HumanDecisionRequest,
+    user=Depends(require_roles("admin", "manager")),
+):
+    payload = {
+        "action_id": str(action_id),
+        "decision": body.decision,
+        "decided_by": user["full_name"] or user["email"],
+    }
+
+    try:
+        async with httpx.AsyncClient(timeout=30) as client:
+            response = await client.post(
+                f"{ACTION_GATEWAY_URL}/human/decision",
+                headers={
+                    "X-Human-Approval-Token": HUMAN_APPROVAL_TOKEN,
+                    "Content-Type": "application/json",
+                },
+                json=payload,
+            )
+    except httpx.RequestError:
+        raise HTTPException(
+            status_code=502,
+            detail="Action gateway unavailable",
+        )
+
+    try:
+        gateway_body = response.json()
+    except Exception:
+        gateway_body = {
+            "detail": response.text[:1000],
+        }
+
+    if response.status_code >= 400:
+        if isinstance(gateway_body, dict):
+            detail = (
+                gateway_body.get("error")
+                or gateway_body.get("detail")
+                or "Approval decision failed"
+            )
+        else:
+            detail = "Approval decision failed"
+
+        raise HTTPException(
+            status_code=response.status_code,
+            detail=detail,
+        )
+
+    async with auth_db.connection() as conn:
+        async with conn.cursor() as cur:
+            await cur.execute(
+                """
+                INSERT INTO security_ui.audit_log (
+                    user_id,
+                    event_type,
+                    target_type,
+                    target_id,
+                    metadata
+                )
+                VALUES (%s,%s,%s,%s,%s::jsonb)
+                """,
+                [
+                    user["id"],
+                    "human_approval_decision",
+                    "security_action.request",
+                    str(action_id),
+                    json.dumps({
+                        "decision": body.decision,
+                        "decided_by": (
+                            user["full_name"]
+                            or user["email"]
+                        ),
+                    }),
+                ],
+            )
+
+            await conn.commit()
+
+    return gateway_body
+
+
 @app.get("/contacts")
-async def contacts():
+async def contacts(
+    user=Depends(get_current_user),
+):
     async with db.connection() as conn:
         async with conn.cursor() as cur:
             await cur.execute("SELECT COUNT(*) AS total FROM security.contacts")
@@ -266,7 +381,9 @@ async def contacts():
 
 
 @app.get("/scoring-profiles")
-async def scoring_profiles():
+async def scoring_profiles(
+    user=Depends(get_current_user),
+):
     async with db.connection() as conn:
         async with conn.cursor() as cur:
             await cur.execute("""

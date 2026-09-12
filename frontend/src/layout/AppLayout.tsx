@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { chatHistoryChangeEvent, readChatHistory } from '../features/chat/chatStorage'
 import type { ChatHistoryItem } from '../features/chat/chatStorage'
+import { useAuth } from '../features/auth/AuthContext'
 import {
   BarChart3,
   Building2,
   CheckSquare,
   FileText,
   LayoutDashboard,
+  LogOut,
   Menu,
   MessageSquare,
   Network,
@@ -60,6 +62,7 @@ export default function AppLayout() {
   const location = useLocation()
   const header = workspaceHeader(location.pathname)
   const [history, setHistory] = useState<ChatHistoryItem[]>([])
+  const { user, logout } = useAuth()
 
   useEffect(() => {
     const refreshHistory = () => {
@@ -155,12 +158,27 @@ export default function AppLayout() {
         </div>
 
         <div className="sidebar-footer">
-          <div className="account-avatar">S</div>
+          <div className="account-avatar">
+            {(user?.full_name || user?.email || 'S').charAt(0).toUpperCase()}
+          </div>
 
           <div className="account-copy">
-            <strong>STM Security</strong>
-            <span>Revenue Operations</span>
+            <strong>{user?.full_name || user?.email}</strong>
+            <span>
+              {user?.role
+                ? user.role.charAt(0).toUpperCase() + user.role.slice(1)
+                : 'User'}
+            </span>
           </div>
+
+          <button
+            className="logout-button"
+            onClick={() => void logout()}
+            title="Sign out"
+            aria-label="Sign out"
+          >
+            <LogOut size={16} />
+          </button>
         </div>
       </aside>
 

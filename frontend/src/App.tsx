@@ -1,6 +1,8 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import AppLayout from './layout/AppLayout'
+import { useAuth } from './features/auth/AuthContext'
 
+import LoginPage from './pages/LoginPage'
 import ChatPage from './pages/ChatPage'
 import DashboardPage from './pages/DashboardPage'
 import OpportunitiesPage from './pages/OpportunitiesPage'
@@ -14,6 +16,20 @@ import ReportsPage from './pages/ReportsPage'
 import ScoringPage from './pages/ScoringPage'
 
 export default function App() {
+  const { user, loading } = useAuth()
+
+  if (loading) {
+    return (
+      <div className="auth-loading">
+        <div className="auth-loading-mark">S</div>
+      </div>
+    )
+  }
+
+  if (!user) {
+    return <LoginPage />
+  }
+
   return (
     <Routes>
       <Route element={<AppLayout />}>
