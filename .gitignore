@@ -112,3 +112,4 @@ Thumbs.db
 frontend/node_modules/
 frontend/dist/
 ui-api/.env
+/runtime/
